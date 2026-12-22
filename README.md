@@ -26,6 +26,11 @@ Or, instead of steps 2 and 3, run once in Terminal:
 xattr -dr com.apple.quarantine /Applications/Mistgazers.app
 ```
 
+**Linux** (64-bit x86)
+
+1. Unpack `Mistgazers-linux-<version>.tar.gz` and keep all the files together.
+2. Run `Mistgazers.x86_64`. It needs a graphics driver with Vulkan support.
+
 ## License
 
 Copyright (c) 2026 Demin Gennadii. All rights reserved. See [LICENSE.txt](LICENSE.txt).
