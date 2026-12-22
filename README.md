@@ -2,7 +2,7 @@
 
 Turn-based tactics with a squad of ninjas. Both sides move at the same time, but who will find an ally in the mist, and who an enemy?
 
-This repository holds the builds of the game. The source code is not public.
+This repository holds the builds of the game and its website (`docs/`). The source code is not public.
 
 ## Download
 

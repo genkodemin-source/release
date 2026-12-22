@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Mistgazers</title>
+<meta name="description" content="Пошаговая тактика про отряд ниндзя. Turn-based tactics with a squad of ninjas in the mist.">
+<meta property="og:title" content="Mistgazers">
+<meta property="og:description" content="Turn-based tactics with a squad of ninjas. Both sides move at the same time.">
+<meta property="og:image" content="https://mistgazers.com/og.jpg">
+<meta property="og:url" content="https://mistgazers.com/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="eye.svg">
+<style>
+@font-face{font-family:Dela;src:url(dela-gothic-one-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Dela;src:url(dela-gothic-one-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Golos;src:url(golos-text-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(golos-text-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Golos;font-weight:600;src:url(golos-text-cyrillic-600-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:600;src:url(golos-text-latin-600-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+/* Colours of the game's battle panel: lacquer, washi paper, vermilion seal */
+:root{color-scheme:dark;--lacquer:#1b1210;--lacquer2:#2a1c17;--paper:#e9dfc8;--ink:#1e1a16;--red:#c8381f;--mist:#cfd9e2;--pine:#16302a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--lacquer);color:var(--paper);font:17px/1.6 Golos,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Dela,Golos,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4.2vw,50px)}h3{font-size:22px}p{margin:0;max-width:62ch}
+img,video{display:block;width:100%;height:auto}a{color:inherit}
+:focus-visible{outline:3px solid var(--mist);outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}.in{max-width:1240px;margin:auto}
+header{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:8px 28px;padding:16px max(5vw,20px)}
+header a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
+header a[aria-current]{box-shadow:inset 0 -3px var(--red)}
+.logo{gap:12px;margin-right:auto;font:20px Dela,sans-serif}.logo img{width:38px}
+body:not(.home) header{position:static;background:var(--lacquer)}
+.lang{display:flex}.lang button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;line-height:44px;text-align:center;font-weight:600;font-size:15px}.lang button[aria-pressed=true]{background:var(--paper);color:var(--ink)}.lang button:focus-visible{outline:3px solid var(--mist)}
+.hero{position:relative;min-height:min(100svh,900px);display:flex;align-items:flex-end;overflow:hidden;background:var(--pine) url(hero.jpg) 70% 40%/cover}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1b1210e6,#1b121099 34%,transparent 66%),linear-gradient(0deg,var(--lacquer),transparent 26%),linear-gradient(180deg,#1b1210d9,transparent 130px);pointer-events:none}
+.hero>div{position:relative;z-index:2;width:100%;padding:120px max(5vw,20px) clamp(48px,8vw,96px);pointer-events:none}
+.hero .in>*{max-width:600px}.hero a{pointer-events:auto}
+h1{font-size:clamp(38px,7vw,84px)}.hero p{font-size:clamp(18px,2vw,22px);margin:18px 0 28px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:#a92c16}
+.turn .in{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:36px clamp(24px,4vw,56px)}
+.turn h2{grid-column:1/-1;max-width:18em}
+.turn ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.turn li{flex:1}
+.turn button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:100%;padding:18px 22px;background:linear-gradient(var(--red),var(--red)) 0 0/0 4px no-repeat}
+.turn button:focus-visible{outline:3px solid var(--mist)}
+.turn button b{display:block;font:20px/1.25 Dela,sans-serif;font-weight:400;margin-bottom:6px}
+.turn button[aria-current]{background-color:var(--lacquer2);background-size:var(--p,0%) 4px}
+.squad{background:var(--paper);color:var(--ink)}
+.squad .in>p{margin:16px 0 40px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.four h3{margin:18px 0 8px}
+.mist{position:relative;overflow:hidden;background:#33443f}
+.mist video{position:absolute;inset:0;height:100%;object-fit:cover}
+.mist .in{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px)}
+.mist h2,.mist .in>p{grid-column:1/-1}.mist:before{content:"";position:absolute;inset:0;z-index:1;background:#101a1880}.mist .in{z-index:2}
+.mist h3{margin-bottom:8px}
+.land .four p{font-size:16px}.land h2{margin-bottom:36px}
+.land img,.four>div>img{aspect-ratio:1;object-fit:cover}.land img{aspect-ratio:4/3}
+.end{background:var(--red);color:#fff}.end>.in>p{margin-top:12px}.get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(24px,5vw,72px);margin:36px 0 20px}
+.get h3{margin-bottom:14px}.get ol{margin:20px 0 16px;padding-left:1.4em}.get li{margin-bottom:8px}
+code{display:block;margin-top:8px;padding:12px 14px;background:var(--lacquer);color:var(--paper);font:15px/1.5 Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.law{display:flex;flex-wrap:wrap;gap:0 28px}.law a{display:inline-flex;align-items:center;min-height:44px}
+.hero .btn{margin:0 12px 12px 0}.alt{background:var(--paper);color:var(--ink)}.alt:hover{background:#fff}
+.end .btn{background:var(--lacquer)}.end .btn:hover{background:#000}
+footer{padding:28px max(5vw,20px);font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:8px 32px}footer span:first-child{margin-right:auto}
+[hidden]{display:none!important}
+.log{background:var(--paper);color:var(--ink);min-height:80vh}
+.log h1{font-size:clamp(36px,6vw,68px)}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px clamp(24px,5vw,72px);padding:44px 0;border-bottom:2px solid var(--ink)}
+article:last-child{border:0;padding-bottom:0}
+article h2{font-size:clamp(24px,2.6vw,34px);margin-top:8px}article p{margin-bottom:18px;font-size:18px}article>div>:last-child{margin-bottom:0}
+time{color:#6a5c49;font-size:15px}
+figure{margin:0 0 24px}figcaption{font-size:15px;color:#6a5c49;margin-top:8px}
+.row{display:grid;gap:16px;margin-bottom:24px}.row figure{margin:0}.r2,.r4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1000px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.get{grid-template-columns:minmax(0,1fr)}.mist .in{grid-template-columns:minmax(0,1fr)}.turn .in,article{grid-template-columns:minmax(0,1fr)}
+ .hero:after{background:linear-gradient(0deg,var(--lacquer) 6%,#1b1210c4 42%,transparent 62%),linear-gradient(180deg,#1b1210d9,transparent 120px)}.hero{background-position:72% 30%;background-size:auto 72%;background-repeat:no-repeat}}
+@media(max-width:520px){header{gap:0 14px}.logo span{display:none}.land .four,.squad .four{gap:28px 16px}.four h3{font-size:18px;overflow-wrap:anywhere}.squad .four p,.land .four p{font-size:15px;line-height:1.45}.r2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body class="home">
+<header><a class="logo" href="#home"><img src="eye.svg" alt=""><span>Mistgazers</span></a><a href="#home" data-nav="home" data-en="Game">Игра</a><a href="#devlogs" data-nav="devlogs">Devlogs</a><div class="lang" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div></header>
+<main id="v-home">
+<section class="hero" id="hero"><canvas id="fog" aria-hidden="true"></canvas><div><div class="in">
+<h1>Mistgazers</h1><p data-en="Turn-based tactics with a squad of ninjas. Both sides move at the same time, but who will find an ally in the mist, and who an enemy?">Пошаговая тактика про отряд ниндзя. Обе стороны ходят одновременно, но кому туман станет союзником, а кому врагом?</p>
+<a class="btn" href="#turn" data-en="How a turn plays out">Как проходит ход</a> <a class="btn alt" href="#download" data-en="Download the demo">Скачать демо</a></div></div></section>
+<section class="band turn" id="turn"><div class="in"><h2 data-en="Orders are given in secret and carried out at once">Приказы отдают тайно, выполняют одновременно</h2>
+<video id="clip" muted loop playsinline preload="metadata" poster="turn.jpg" aria-label="Запись одного хода / One recorded turn"><source src="turn.mp4" type="video/mp4"><source src="turn.webm" type="video/webm"></video>
+<ol id="steps"></ol></div></section>
+<section class="band squad"><div class="in"><h2 data-en="Four ninjas, four ways to fight">Четыре ниндзя, четыре способа воевать</h2><p data-en="Your squad has one fighter of each class. So does the enemy.">В отряде по одному бойцу каждого класса. У врага такой же набор.</p><div class="four" id="squad"></div></div></section>
+<section class="band mist"><video id="wind" muted loop playsinline preload="metadata" poster="wind.jpg" aria-hidden="true"><source src="wind.mp4" type="video/mp4"><source src="wind.webm" type="video/webm"></video><div class="in"><h2 data-en="The mist hides both sides">Туман скрывает обе стороны</h2>
+<div><h3 data-en="Dense mist">Густой туман</h3><p data-en="You have not been here yet. You can make out the terrain, water and trees, but not enemies or traps.">Ты здесь ещё не был. Видны рельеф, вода и деревья, но не враги и не ловушки.</p></div>
+<div><h3 data-en="Light mist">Лёгкий туман</h3><p data-en="You know this ground. Who is hiding there now, you do not.">Местность уже знакома. Кто прячется там сейчас, неизвестно.</p></div>
+<div><h3 data-en="Ghosts">Призраки</h3><p data-en="An enemy flashed by and vanished? Their silhouette stays on the map where they were last seen.">Враг мелькнул и пропал? На карте останется его силуэт, там, где его видели в последний раз.</p></div></div></section>
+<section class="band land"><div class="in"><h2 data-en="The terrain decides who gets spotted first">Местность решает, кого заметят первым</h2><div class="four" id="land"></div></div></section>
+<section class="band end" id="download"><div class="in"><h2 data-en="Download the demo">Скачать демо</h2>
+<p data-en="Early access, version 0.1.0. Free, nothing to install. The game is still in development, and the devlogs tell how it is being made.">Ранний доступ, версия 0.1.0. Бесплатно, устанавливать ничего не нужно. Игра ещё в разработке, как она создаётся, рассказываем в devlogs.</p>
+<div class="get">
+<div><h3>Windows</h3><a class="btn" href="https://github.com/genkodemin-source/release/releases/download/v0.1.0/Mistgazers-win-0.1.0.zip" data-en="Download for Windows, 79 MB">Скачать для Windows, 79 МБ</a><ol id="win"></ol></div>
+<div><h3>macOS</h3><a class="btn" href="https://github.com/genkodemin-source/release/releases/download/v0.1.0/Mistgazers-mac-0.1.0.zip" data-en="Download for macOS, 133 MB">Скачать для macOS, 133 МБ</a><ol id="mac"></ol><p data-en="Or run this once in Terminal instead of steps 2 and 3:">Или вместо шагов 2 и 3 один раз выполни в терминале:</p><code>xattr -dr com.apple.quarantine /Applications/Mistgazers.app</code></div></div>
+<p class="law"><a href="https://github.com/genkodemin-source/release/blob/main/LICENSE.txt" data-en="Demo license">Лицензия демо</a> <a href="https://github.com/genkodemin-source/release/blob/main/THIRD_PARTY.txt" data-en="Third-party licenses">Лицензии сторонних компонентов</a></p>
+</div></section>
+</main>
+<main id="v-log" class="log band" hidden></main>
+<footer><div class="in"><span data-en="© 2026 Demin Gennadii. All rights reserved.">© 2026 Demin Gennadii. Все права защищены.</span><a href="#home" data-en="Game">Игра</a><a href="#devlogs">Devlogs</a></div></footer>
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+// Every text is a [Russian, English] pair; the choice is kept in this browser
+let lang='en';try{lang=localStorage.getItem('lang')||(navigator.language.startsWith('ru')?'ru':'en')}catch{lang=navigator.language.startsWith('ru')?'ru':'en'}
+const L=p=>p[lang==='en'?1:0]
+const squad=[
+['swordsman',['Мечник','Swordsman'],['Сильнейший в ближнем бою и лучше всех прячется. Принимает на себя удар, предназначенный соседу.','The strongest in melee and the best at hiding. Takes the blow meant for an ally next to them.']],
+['thrower',['Метатель','Thrower'],['Носит пять кунаев и бросает их прямо на бегу, в любой точке своего пути.','Carries five kunai and throws them on the run, from any point of the route.']],
+['sensor',['Сенсор','Sensor'],['Видит дальше всех. Простояв два хода без движения, чует врага даже сквозь туман.','Sees the farthest. After two turns of standing still, senses the enemy even through the mist.']],
+['trapper',['Мастер засад','Ambush Master'],['Закладывает мины, натягивает нити с колокольчиками и взрывает деревья и скалы.','Plants mines, strings threads with bells and blows up trees and rocks.']]]
+const land=[
+['t-bamboo',['Бамбук','Bamboo'],['Сквозь рощу не пройти и не посмотреть. Кунай от неё отскочит.','You cannot walk or see through a grove. A kunai bounces off it.']],
+['t-water',['Вода','Water'],['Под водой кунай не достанет, но и самому оттуда не бросить.','Under water no kunai can reach you, but you cannot throw one either.']],
+['t-bushes',['Кусты','Bushes'],['Укрытие. Чтобы заметить ниндзя в кустах, нужно подойти ближе.','Cover. To spot a ninja in the bushes, you have to come closer.']],
+['t-aim',['Высота','High ground'],['Что ещё нужно для дальнего боя? Разве что пара-тройка кунаев.','What else do you need for a ranged fight? Maybe a kunai or three.']]]
+const steps=[[['Приказ','Orders'],['Выбираешь путь каждого ниндзя: буквально решаешь, кому идти в туман. Соперник делает то же самое и не видит твоих планов.','You choose a path for every ninja: you literally decide who walks into the mist. Your opponent does the same and cannot see your plans.']],
+[['Ход','The turn'],['Все срываются с мест разом. Кунаи летят, мечи скрещиваются, планы рушатся.','Everyone moves at once. Kunai fly, swords cross, plans fall apart.']],
+[['Итог','Aftermath'],['Свиток записывает, кто кого ранил. Ход можно перемотать и понять, что произошло.','The scroll records who wounded whom. You can rewind the turn and see what happened.']]]
+const guides={win:[['Распакуй архив в отдельную папку и не разделяй файлы.','Unzip the archive into its own folder and keep the files together.'],['Запусти Mistgazers.exe.','Run Mistgazers.exe.'],['Если Windows покажет синее окно с предупреждением, нажми «Подробнее» и «Выполнить в любом случае»: у сборки пока нет платной подписи.','If Windows shows a blue warning, press “More info”, then “Run anyway”: the build has no paid signature yet.']],
+mac:[['Распакуй архив и перенеси Mistgazers.app в «Программы».','Unzip the archive and move Mistgazers.app to Applications.'],['Открой игру двойным щелчком. macOS её заблокирует, нажми «Готово».','Double-click the game. macOS blocks it, press “Done”.'],['Открой «Системные настройки», раздел «Конфиденциальность и безопасность», прокрути вниз и нажми «Всё равно открыть».','Open System Settings, Privacy & Security, scroll down and press “Open Anyway”.']]}
+const card=([i,h,t])=>`<div><img src="${i}.jpg" alt="" loading="lazy"><h3>${L(h)}</h3><p>${L(t)}</p></div>`
+// One recorded turn; the steps follow the video and seek it on click
+const cuts=[0,5,9,12],clip=$('clip')
+$('steps').innerHTML=steps.map((_,i)=>`<li><button type="button" data-i="${i}"></button></li>`).join('')
+const btns=[...$('steps').querySelectorAll('button')]
+const sync=()=>{const t=clip.currentTime,k=t<cuts[1]?0:t<cuts[2]?1:2
+ btns.forEach((b,i)=>{b.toggleAttribute('aria-current',i===k);b.style.setProperty('--p',i===k?Math.min(100,(t-cuts[i])/(cuts[i+1]-cuts[i])*100)+'%':'0%')})}
+const play=v=>v.play().catch(()=>{})
+btns.forEach((b,i)=>b.onclick=()=>{clip.currentTime=cuts[i]+.05;sync();if(!calm)play(clip)})
+clip.addEventListener('timeupdate',sync);sync()
+if(calm)clip.controls=true
+// Seeking needs byte ranges, which not every host serves: hold this small clip in memory
+const kind=clip.canPlayType('video/mp4; codecs="avc1.64001f"')?'mp4':'webm'
+fetch('turn.'+kind).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{clip.src=URL.createObjectURL(b);const r=clip.getBoundingClientRect();if(!calm&&r.top<innerHeight&&r.bottom>0)play(clip)}).catch(()=>{})
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.target===$('hero')){foggy=e.isIntersecting;if(foggy)tick()}else if(!calm)e.isIntersecting?play(e.target):e.target.pause()}))
+// Hero fog: drawn small and stretched, which blurs it for free; the pointer burns holes that close again
+const cv=$('fog'),cx=cv.getContext('2d'),tex=new Image,T=9000;let foggy=false,raf=0,holes=[]
+const size=()=>{cv.width=Math.max(160,cv.clientWidth/4|0);cv.height=Math.max(160,cv.clientHeight/4|0);if(calm)draw(4000)}
+const layer=(x,y,s,a)=>{const w=512*s;cx.globalAlpha=a;for(let i=-(((-x%w)+w)%w);i<cv.width;i+=w)for(let j=-(((-y%w)+w)%w);j<cv.height;j+=w)cx.drawImage(tex,i,j,w,w)}
+const hole=(x,y,r,a)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.5,`rgba(0,0,0,${a*.75})`);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r)}
+const draw=t=>{const w=cv.width,h=cv.height;cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h)
+ layer(t*.006,t*.0012,.9,.85);layer(-t*.0035,t*.002,.55,.6);cx.globalAlpha=1;cx.globalCompositeOperation='destination-out'
+ const slim=cv.clientWidth<821;hole(w*((slim?.6:.66)+.03*Math.sin(t/5000)),h*(slim?.3:.42),Math.max(w,h)*.27,slim?.95:.85)
+ holes=holes.filter(p=>t-p.t<T);for(const p of holes)hole(p.x,p.y,Math.max(h,w*.5)*.17,.42*(1-(t-p.t)/T))}
+const tick=()=>{cancelAnimationFrame(raf);if(calm||!foggy||document.hidden)return;raf=requestAnimationFrame(t=>{draw(t);tick()})}
+$('hero').addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height,l=holes.at(-1)
+ if(!l||Math.hypot(l.x-x,l.y-y)>cv.height*.04){holes.push({x,y,t:performance.now()});if(holes.length>140)holes.shift()}})
+document.addEventListener('visibilitychange',tick)
+tex.onload=()=>{size();new ResizeObserver(size).observe(cv);[$('hero'),clip,$('wind')].forEach(e=>seen.observe(e))};tex.src='fog.png'
+// Devlogs
+const shot=(s,a)=>`<img src="${s}.jpg" alt="${L(a)}" loading="lazy">`
+const fig=(s,c)=>`<figure>${shot(s,c)}<figcaption>${L(c)}</figcaption></figure>`
+const par=(ru,en)=>`<p>${L([ru,en])}</p>`
+const posts=[
+{id:'devlog-ai',d:'2026-12-21',t:['Интеллект противника стал похож на интеллект','The enemy intelligence now looks intelligent'],
+b:()=>par('И играть стало заметно интереснее. Враг больше не ждёт в своём углу: если долго никого не видно, он сам идёт искать.','And the game is far more fun to play. The enemy no longer waits in its corner: if nobody shows up for a while, it comes looking.')
++par('При этом он не подглядывает. Отряд ИИ знает только то, что увидели его ниндзя, поэтому кусты и засады работают против него так же, как против человека.','And it does not peek. The AI squad knows only what its own ninjas have seen, so bushes and ambushes work on it just as they do on a human.')
++par('Перед ходом он проигрывает в уме несколько планов и выбирает один из лучших. Может навалиться всем отрядом на одну цель, подкрасться мечником к метателю или отступить, оставив за собой мину.','Before each turn it plays out several plans in its head and picks one of the best. It may gang up on a single target, sneak a Swordsman up to a Thrower, or fall back and leave a mine behind.')},
+{id:'devlog-ninjas',d:'2026-12-19',t:['Четыре ниндзя, собранные из кода','Four ninjas built from code'],
+b:()=>`<div class="row r4">${squad.map(([i,n])=>fig(i,n)).join('')}</div>`},
+{id:'devlog-kunai',d:'2026-12-15',t:['Первые брошенные кунаи','The first kunai thrown'],b:()=>shot('d-aim',['Карта с прицелом для броска куная','The map while aiming a kunai'])},
+{id:'devlog-fog',d:'2026-12-15',t:['Туман войны','Fog of war'],
+b:()=>par('В игре, где всё держится на разведке, туман видно чаще, чем самих врагов. Поэтому его переделывали несколько раз.','In a game built on scouting you see the fog more often than the enemies. So it was reworked several times.')
++`<div class="row r2">${fig('d-fog2',['Ранняя версия: дымка слишком сиреневая и плотная','An early version: the haze is too purple and too thick'])}${fig('d-fog3',['Следующая: туман взял цвета леса и воды под ним','The next one: the mist takes the colours of the forest and water below'])}</div>`
++par('Потом поменялись и правила. Рельеф, вода и деревья теперь проступают даже там, где ты ещё не был. Можно планировать маршрут, но нельзя узнать, кто ждёт на другом конце.','Then the rules changed too. Terrain, water and trees now show through even where you have not been. You can plan a route, but you cannot tell who is waiting at the other end.')
++fig('d-fog4',['Бамбуковая роща в густом тумане','A bamboo grove in dense mist'])},
+{id:'devlog-map',d:'2026-12-14',t:['Первая карта из шестиугольников','The first hex map'],
+b:()=>par('Пруды, холмы, скалы и ни одного ниндзя. С этого кадра началась игра.','Ponds, hills, rocks and not a single ninja. The game began with this picture.')
++fig('d-map1',['Первая карта: двадцать на шестнадцать клеток','The first map: twenty by sixteen hexes'])
++par('Почему шестиугольники, а не квадраты? У клетки шесть соседей, и до каждого одинаковое расстояние. Не нужно решать, сколько стоит шаг по диагонали.','Why hexes and not squares? Every hex has six neighbours, all at the same distance. No need to decide what a diagonal step costs.')
++par('Высота хранится отдельно от типа местности, поэтому на холме может оказаться и лес, и пруд.','Height is stored apart from the terrain type, so a hill can hold a forest or a pond.')}]
+const day=d=>new Date(d+'T12:00').toLocaleDateString(lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','')
+const fixed=[...document.querySelectorAll('[data-en]')].map(e=>[e,[e.textContent,e.dataset.en]])
+const speak=()=>{document.documentElement.lang=lang
+ fixed.forEach(([e,p])=>e.textContent=L(p))
+ $('squad').innerHTML=squad.map(card).join('');$('land').innerHTML=land.map(card).join('')
+ for(const k in guides)$(k).innerHTML=guides[k].map(g=>`<li>${L(g)}</li>`).join('')
+ btns.forEach((b,i)=>b.innerHTML=`<b>${L(steps[i][0])}</b>${L(steps[i][1])}`)
+ $('v-log').innerHTML=`<div class="in"><h1>Devlogs</h1>${posts.map(p=>`<article id="${p.id}"><div><time datetime="${p.d}">${day(p.d)}</time><h2>${L(p.t)}</h2></div><div>${p.b()}</div></article>`).join('')}</div>`
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang))}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch{}speak()})
+speak()
+const route=()=>{const h=location.hash.slice(1),post=posts.some(p=>p.id===h),log=post||h==='devlogs'
+ $('v-home').hidden=log;$('v-log').hidden=!log;document.body.classList.toggle('home',!log)
+ document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===(log?'devlogs':'home')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+ if(h==='turn'||h==='download'||post)$(h).scrollIntoView();else scrollTo({top:0,behavior:'instant'})}
+addEventListener('hashchange',route);route()
+}</script></body></html>
