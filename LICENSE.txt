@@ -1,0 +1,11 @@
+Mistgazers
+Copyright (c) 2026 Demin Gennadii. All rights reserved.
+
+You may download and play this demo for personal, non-commercial use.
+You may not sell, redistribute or modify it, or reuse its code or assets,
+without written permission from the author.
+
+The demo is provided "as is", without warranty of any kind.
+
+Third-party software included in the game stays under its own licenses,
+see THIRD_PARTY.txt.
