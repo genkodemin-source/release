@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- The text is a copy of LICENSE.txt in the repository root: when that file changes, update this page too. -->
+<html lang="ru"><head><meta charset="utf-8"><title>Demo license | Mistgazers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="eye.svg">
+<style>
+@font-face{font-family:Dela;src:url(dela-gothic-one-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Dela;src:url(dela-gothic-one-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Golos;src:url(golos-text-cyrillic-400-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;src:url(golos-text-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Golos;font-weight:600;src:url(golos-text-cyrillic-600-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:600;src:url(golos-text-latin-600-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+:root{--lacquer:#1b1210;--paper:#e9dfc8;--ink:#1e1a16;--red:#c8381f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Golos,"Segoe UI",sans-serif}
+header{background:var(--lacquer);color:var(--paper);padding:16px max(5vw,20px)}
+header a{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:inherit;text-decoration:none;font:20px Dela,sans-serif}
+header img{width:38px}
+main{max-width:900px;margin:auto;padding:clamp(40px,6vw,80px) 20px}
+h1,h2{font-family:Dela,Golos,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,50px);overflow-wrap:break-word}h2{font-size:24px;margin-top:56px;scroll-margin-top:20px}
+a{color:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+nav{margin-top:28px}nav a{display:block;padding:9px 0}
+pre{margin:24px 0 0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.mono{font:14px/1.55 Consolas,Menlo,monospace}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:40px}
+</style></head><body>
+<header><a href="./"><img src="eye.svg" alt=""><span>Mistgazers</span></a></header>
+<main><h1 data-en="Demo license">Лицензия демо</h1>
+<pre lang="en">Copyright (c) 2026 Demin Gennadii. All rights reserved.
+
+You may download and play this demo for personal, non-commercial use. You may not sell, redistribute or modify it, or reuse its code or assets, without written permission from the author.
+
+The demo is provided "as is", without warranty of any kind.
+
+Third-party software included in the game stays under its own licenses, see <a href="third-party.html">THIRD_PARTY.txt</a>.</pre>
+<a class="back" href="./#download" data-en="Back to the download page">Вернуться к скачиванию</a></main>
+<script>
+let lang;try{lang=localStorage.getItem('lang')}catch{}
+if((lang||(navigator.language.startsWith('ru')?'ru':'en'))==='en'){document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset.en)}
+</script></body></html>
