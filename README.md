@@ -16,15 +16,11 @@ Get the latest build on the [Releases](https://github.com/genkodemin-source/rele
 
 **macOS** (Apple silicon and Intel)
 
-1. Unzip `Mistgazers-mac-<version>.zip` and move `Mistgazers.app` to Applications.
-2. Double-click it. macOS says it cannot verify the developer; press **Done**.
-3. Open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** next to the message about Mistgazers.
+1. Unzip `Mistgazers-mac-<version>.zip`. Do not start `Mistgazers.app` from that folder: macOS may refuse to open it.
+2. Open Terminal (press Cmd+Space, type `Terminal`, press Enter).
+3. Type `bash` and a space, drag the file `Install Mistgazers.command` into the Terminal window and press Enter.
 
-Or, instead of steps 2 and 3, run once in Terminal:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Mistgazers.app
-```
+The game is copied to Applications and starts. This is needed once for every new version.
 
 **Linux** (64-bit x86)
 
