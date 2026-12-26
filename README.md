@@ -6,30 +6,25 @@ This repository holds the builds of the game and its website (`docs/`). The sour
 
 ## Download
 
-Get the latest build on the [Releases](https://github.com/genkodemin-source/release/releases/latest) page. It is an early access demo, nothing else needs to be installed.
+Get the latest build on the [Releases](https://github.com/genkodemin-source/release/releases/latest) page. It is an early access demo.
 
 **Windows**
 
-1. Unzip `Mistgazers-win-<version>.zip` into a folder of your own and keep all the files together.
-2. Run `Mistgazers.exe`.
-3. The build is not signed, so Windows may show "Windows protected your PC". Press **More info**, then **Run anyway**.
+1. Run `Mistgazers-Setup-<version>.exe`.
+2. The build is not signed, so Windows may show "Windows protected your PC". Press **More info**, then **Run anyway**.
+3. Go through the setup. The game appears in the Start menu.
 
 **macOS** (Apple silicon and Intel)
 
-1. Unzip `Mistgazers-mac-<version>.zip` and move `Mistgazers.app` to Applications.
-2. Double-click it. macOS says it cannot verify the developer; press **Done**.
-3. Open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** next to the message about Mistgazers.
-
-Or, instead of steps 2 and 3, run once in Terminal:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Mistgazers.app
-```
+1. Unzip `Mistgazers-mac-<version>.zip`. Do not open `Mistgazers.app` from it yet.
+2. Open Terminal (press Cmd+Space, type Terminal, press Enter).
+3. Type `bash` and a space, drag the file `Install Mistgazers.command` into the window and press Enter. The game is installed into Applications and starts.
 
 **Linux** (64-bit x86)
 
 1. Unpack `Mistgazers-linux-<version>.tar.gz` and keep all the files together.
-2. Run `Mistgazers.x86_64`. It needs a graphics driver with Vulkan support.
+2. Allow it to run once: `chmod +x Mistgazers.x86_64`.
+3. Run `./Mistgazers.x86_64`. It needs a graphics driver with Vulkan support.
 
 ## License
 
